@@ -9,6 +9,7 @@ import {
   StyleSheet,
   TouchableOpacity
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -89,18 +90,18 @@ export default function LaunchDetailScreen() {
 
   if (loading) {
     return (
-      <ThemedView style={styles.container}>
+      <SafeAreaView style={styles.container} edges={['top']}>
         <ThemedView style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={Colors[colorScheme ?? 'light'].tint} />
           <ThemedText style={styles.loadingText}>Loading launch details...</ThemedText>
         </ThemedView>
-      </ThemedView>
+      </SafeAreaView>
     );
   }
 
   if (error) {
     return (
-      <ThemedView style={styles.container}>
+      <SafeAreaView style={styles.container} edges={['top']}>
         <ThemedView style={styles.errorContainer}>
           <ThemedText type="title" style={styles.errorTitle}>Error</ThemedText>
           <ThemedText style={styles.errorText}>{error.message}</ThemedText>
@@ -115,7 +116,7 @@ export default function LaunchDetailScreen() {
             <ThemedText style={styles.backButtonText}>Go Back</ThemedText>
           </TouchableOpacity>
         </ThemedView>
-      </ThemedView>
+      </SafeAreaView>
     );
   }
 
@@ -123,7 +124,7 @@ export default function LaunchDetailScreen() {
 
   if (!launch) {
     return (
-      <ThemedView style={styles.container}>
+      <SafeAreaView style={styles.container} edges={['top']}>
         <ThemedView style={styles.errorContainer}>
           <ThemedText type="title" style={styles.errorTitle}>Launch not found</ThemedText>
           <TouchableOpacity
@@ -137,12 +138,12 @@ export default function LaunchDetailScreen() {
             <ThemedText style={styles.backButtonText}>Go Back</ThemedText>
           </TouchableOpacity>
         </ThemedView>
-      </ThemedView>
+      </SafeAreaView>
     );
   }
 
   return (
-    <ThemedView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
@@ -388,7 +389,7 @@ export default function LaunchDetailScreen() {
           </ThemedView>
         )}
       </ScrollView>
-    </ThemedView>
+    </SafeAreaView>
   );
 }
 

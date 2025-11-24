@@ -2,6 +2,7 @@ import { useQuery } from '@apollo/client';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { ActivityIndicator, Platform, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -57,30 +58,30 @@ export default function HomeScreen() {
 
   if (loading) {
     return (
-      <ThemedView style={styles.container}>
+      <SafeAreaView style={styles.container} edges={['top']}>
         <ThemedView style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={Colors[colorScheme ?? 'light'].tint} />
           <ThemedText style={styles.loadingText}>Loading launches...</ThemedText>
         </ThemedView>
-      </ThemedView>
+      </SafeAreaView>
     );
   }
 
   if (error) {
     return (
-      <ThemedView style={styles.container}>
+      <SafeAreaView style={styles.container} edges={['top']}>
         <ThemedView style={styles.errorContainer}>
           <ThemedText type="title" style={styles.errorTitle}>Error</ThemedText>
           <ThemedText style={styles.errorText}>{error.message}</ThemedText>
         </ThemedView>
-      </ThemedView>
+      </SafeAreaView>
     );
   }
 
   const launches: Launch[] = data?.launchesPast || [];
 
   return (
-    <ThemedView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
@@ -188,7 +189,7 @@ export default function HomeScreen() {
           </ThemedView>
         )}
       </ScrollView>
-    </ThemedView>
+    </SafeAreaView>
   );
 }
 
