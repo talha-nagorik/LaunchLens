@@ -1,21 +1,30 @@
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useQuery } from '@apollo/client';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   ActivityIndicator,
   Linking,
+  Platform,
   ScrollView,
   StyleSheet,
-  TouchableOpacity
+  TouchableOpacity,
+  View,
 } from 'react-native';
+import Animated, {
+  FadeInDown,
+  FadeInUp,
+} from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Colors } from '@/constants/theme';
+import { Colors, Gradients } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { GET_LAUNCH_DETAILS } from '@/lib/queries';
+
+const AnimatedTouchableOpacity = Animated.createAnimatedComponent(TouchableOpacity);
 
 interface LaunchDetails {
   id: string;
@@ -90,33 +99,37 @@ export default function LaunchDetailScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.container} edges={['top']}>
-        <ThemedView style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={Colors[colorScheme ?? 'light'].tint} />
-          <ThemedText style={styles.loadingText}>Loading launch details...</ThemedText>
-        </ThemedView>
-      </SafeAreaView>
+      <ThemedView gradient="space" style={styles.container}>
+        <SafeAreaView style={styles.safeArea} edges={['top']}>
+          <ThemedView style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color={Colors[colorScheme ?? 'light'].tint} />
+            <ThemedText style={styles.loadingText}>Loading launch details...</ThemedText>
+          </ThemedView>
+        </SafeAreaView>
+      </ThemedView>
     );
   }
 
   if (error) {
     return (
-      <SafeAreaView style={styles.container} edges={['top']}>
-        <ThemedView style={styles.errorContainer}>
-          <ThemedText type="title" style={styles.errorTitle}>Error</ThemedText>
-          <ThemedText style={styles.errorText}>{error.message}</ThemedText>
-          <TouchableOpacity
-            style={[
-              styles.backButton,
-              {
-                backgroundColor: Colors[colorScheme ?? 'light'].tint,
-              },
-            ]}
-            onPress={() => router.back()}>
-            <ThemedText style={styles.backButtonText}>Go Back</ThemedText>
-          </TouchableOpacity>
-        </ThemedView>
-      </SafeAreaView>
+      <ThemedView gradient="space" style={styles.container}>
+        <SafeAreaView style={styles.safeArea} edges={['top']}>
+          <ThemedView style={styles.errorContainer}>
+            <ThemedText type="title" style={styles.errorTitle}>Error</ThemedText>
+            <ThemedText style={styles.errorText}>{error.message}</ThemedText>
+            <TouchableOpacity
+              style={[
+                styles.backButton,
+                {
+                  backgroundColor: Colors[colorScheme ?? 'light'].tint,
+                },
+              ]}
+              onPress={() => router.back()}>
+              <ThemedText style={styles.backButtonText}>Go Back</ThemedText>
+            </TouchableOpacity>
+          </ThemedView>
+        </SafeAreaView>
+      </ThemedView>
     );
   }
 
@@ -124,272 +137,298 @@ export default function LaunchDetailScreen() {
 
   if (!launch) {
     return (
-      <SafeAreaView style={styles.container} edges={['top']}>
-        <ThemedView style={styles.errorContainer}>
-          <ThemedText type="title" style={styles.errorTitle}>Launch not found</ThemedText>
-          <TouchableOpacity
-            style={[
-              styles.backButton,
-              {
-                backgroundColor: Colors[colorScheme ?? 'light'].tint,
-              },
-            ]}
-            onPress={() => router.back()}>
-            <ThemedText style={styles.backButtonText}>Go Back</ThemedText>
-          </TouchableOpacity>
-        </ThemedView>
-      </SafeAreaView>
+      <ThemedView gradient="space" style={styles.container}>
+        <SafeAreaView style={styles.safeArea} edges={['top']}>
+          <ThemedView style={styles.errorContainer}>
+            <ThemedText type="title" style={styles.errorTitle}>Launch not found</ThemedText>
+            <TouchableOpacity
+              style={[
+                styles.backButton,
+                {
+                  backgroundColor: Colors[colorScheme ?? 'light'].tint,
+                },
+              ]}
+              onPress={() => router.back()}>
+              <ThemedText style={styles.backButtonText}>Go Back</ThemedText>
+            </TouchableOpacity>
+          </ThemedView>
+        </SafeAreaView>
+      </ThemedView>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}>
-        {/* Header with back button */}
-        <ThemedView style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButtonHeader}
-            onPress={() => router.back()}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-            <IconSymbol
-              name="chevron.left"
-              size={24}
-              color={Colors[colorScheme ?? 'light'].tint}
-            />
-          </TouchableOpacity>
-        </ThemedView>
+    <ThemedView gradient="space" style={styles.container}>
+      <SafeAreaView style={styles.safeArea} edges={['top']}>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}>
+          {/* Hero Section with Mission Patch */}
+          {launch.links.mission_patch && (
+            <Animated.View entering={FadeInUp.delay(100).springify()}>
+              <ThemedView style={styles.heroSection}>
+                <ThemedView gradient="hero" style={styles.patchContainer}>
+                  <View style={styles.patchFrame}>
+                    <Image
+                      source={{ uri: launch.links.mission_patch }}
+                      style={styles.missionPatch}
+                      contentFit="contain"
+                      transition={200}
+                    />
+                  </View>
+                </ThemedView>
+              </ThemedView>
+            </Animated.View>
+          )}
 
-        {/* Mission Patch */}
-        {launch.links.mission_patch && (
-          <ThemedView style={styles.patchContainer}>
-            <Image
-              source={{ uri: launch.links.mission_patch }}
-              style={styles.missionPatch}
-              contentFit="contain"
-              transition={200}
-            />
-          </ThemedView>
-        )}
-
-        {/* Mission Name and Status */}
-        <ThemedView style={styles.titleSection}>
-          <ThemedView style={styles.titleRow}>
-            <ThemedText type="title" style={styles.missionTitle}>
-              {launch.mission_name}
-            </ThemedText>
-            {launch.launch_success !== null && (
-              <ThemedView
-                style={[
-                  styles.statusBadge,
-                  {
-                    backgroundColor:
-                      launch.launch_success
-                        ? colorScheme === 'dark'
-                          ? '#1A4D2E'
-                          : '#D4EDDA'
-                        : colorScheme === 'dark'
-                          ? '#4D1A1A'
-                          : '#F8D7DA',
-                  },
-                ]}>
-                <ThemedText
+          {/* Mission Name and Status */}
+          <Animated.View entering={FadeInDown.delay(200).springify()}>
+            <View style={styles.titleSection}>
+            <View style={styles.titleRow}>
+              <ThemedText type="title" style={styles.missionTitle}>
+                {launch.mission_name}
+              </ThemedText>
+              {launch.launch_success !== null && (
+                <View
                   style={[
-                    styles.statusText,
+                    styles.statusBadge,
                     {
-                      color:
+                      backgroundColor:
                         launch.launch_success
-                          ? colorScheme === 'dark'
-                            ? '#4ADE80'
-                            : '#155724'
-                          : colorScheme === 'dark'
-                            ? '#F87171'
-                            : '#721C24',
+                          ? Colors[colorScheme ?? 'dark'].successLight
+                          : Colors[colorScheme ?? 'dark'].errorLight,
                     },
                   ]}>
-                  {launch.launch_success ? 'Success' : 'Failed'}
-                </ThemedText>
-              </ThemedView>
-            )}
-          </ThemedView>
-          <ThemedText style={styles.launchDate}>{formatDate(launch.launch_date_local)}</ThemedText>
-        </ThemedView>
+                  <View
+                    style={[
+                      styles.statusDot,
+                      {
+                        backgroundColor: launch.launch_success
+                          ? Colors[colorScheme ?? 'dark'].success
+                          : Colors[colorScheme ?? 'dark'].error,
+                      },
+                    ]}
+                  />
+                  <ThemedText
+                    style={[
+                      styles.statusText,
+                      {
+                        color: launch.launch_success
+                          ? Colors[colorScheme ?? 'dark'].success
+                          : Colors[colorScheme ?? 'dark'].error,
+                      },
+                    ]}>
+                    {launch.launch_success ? 'Success' : 'Failed'}
+                  </ThemedText>
+                </View>
+              )}
+            </View>
+              <ThemedText style={styles.launchDate}>{formatDate(launch.launch_date_local)}</ThemedText>
+            </View>
+          </Animated.View>
 
-        {/* Details Section */}
-        {launch.details && (
-          <ThemedView
-            style={[
-              styles.section,
-              {
-                backgroundColor: colorScheme === 'dark' ? '#1E1E1E' : '#F5F5F5',
-              },
-            ]}>
-            <ThemedText type="subtitle" style={styles.sectionTitle}>
-              Mission Details
-            </ThemedText>
-            <ThemedText style={styles.detailsText}>{launch.details}</ThemedText>
-          </ThemedView>
-        )}
-
-        {/* Rocket Information */}
-        <ThemedView
-          style={[
-            styles.section,
-            {
-              backgroundColor: colorScheme === 'dark' ? '#1E1E1E' : '#F5F5F5',
-            },
-          ]}>
-          <ThemedText type="subtitle" style={styles.sectionTitle}>
-            Rocket Information
-          </ThemedText>
-          <ThemedView style={styles.infoRow}>
-            <ThemedText style={styles.infoLabel}>Name:</ThemedText>
-            <ThemedText type="defaultSemiBold" style={styles.infoValue}>
-              {launch.rocket.rocket_name}
-            </ThemedText>
-          </ThemedView>
-          {launch.rocket.rocket_type && (
-            <ThemedView style={styles.infoRow}>
-              <ThemedText style={styles.infoLabel}>Type:</ThemedText>
-              <ThemedText style={styles.infoValue}>{launch.rocket.rocket_type}</ThemedText>
-            </ThemedView>
-          )}
-          {launch.rocket.rocket?.company && (
-            <ThemedView style={styles.infoRow}>
-              <ThemedText style={styles.infoLabel}>Company:</ThemedText>
-              <ThemedText style={styles.infoValue}>{launch.rocket.rocket.company}</ThemedText>
-            </ThemedView>
-          )}
-          {launch.rocket.rocket?.country && (
-            <ThemedView style={styles.infoRow}>
-              <ThemedText style={styles.infoLabel}>Country:</ThemedText>
-              <ThemedText style={styles.infoValue}>{launch.rocket.rocket.country}</ThemedText>
-            </ThemedView>
-          )}
-          {launch.rocket.rocket?.mass?.kg && (
-            <ThemedView style={styles.infoRow}>
-              <ThemedText style={styles.infoLabel}>Mass:</ThemedText>
-              <ThemedText style={styles.infoValue}>
-                {launch.rocket.rocket.mass.kg.toLocaleString()} kg
+          {/* Details Section */}
+          {launch.details && (
+            <Animated.View entering={FadeInDown.delay(300).springify()}>
+              <ThemedView
+                gradient="card"
+                style={[
+                  styles.section,
+                  {
+                    borderColor: Colors[colorScheme ?? 'dark'].cardBorder,
+                  },
+                ]}>
+              <ThemedText type="subtitle" style={styles.sectionTitle}>
+                Mission Details
               </ThemedText>
-            </ThemedView>
+                <ThemedText style={styles.detailsText}>{launch.details}</ThemedText>
+              </ThemedView>
+            </Animated.View>
           )}
-          {launch.rocket.rocket?.description && (
-            <ThemedView style={styles.rocketDescription}>
-              <ThemedText style={styles.infoValue}>{launch.rocket.rocket.description}</ThemedText>
-            </ThemedView>
-          )}
-        </ThemedView>
 
-        {/* Launch Site */}
-        {launch.launch_site?.site_name_long && (
-          <ThemedView
-            style={[
-              styles.section,
-              {
-                backgroundColor: colorScheme === 'dark' ? '#1E1E1E' : '#F5F5F5',
-              },
-            ]}>
+          {/* Rocket Information */}
+          <Animated.View entering={FadeInDown.delay(400).springify()}>
+            <ThemedView
+              gradient="card"
+              style={[
+                styles.section,
+                {
+                  borderColor: Colors[colorScheme ?? 'dark'].cardBorder,
+                },
+              ]}>
             <ThemedText type="subtitle" style={styles.sectionTitle}>
-              Launch Site
+              Rocket Information
             </ThemedText>
-            <ThemedText style={styles.infoValue}>{launch.launch_site.site_name_long}</ThemedText>
-            {launch.launch_site.site_name && (
-              <ThemedText style={styles.siteName}>{launch.launch_site.site_name}</ThemedText>
+            {launch.rocket.rocket_name && (
+              <View style={styles.infoRow}>
+                <ThemedText style={styles.infoLabel}>Name</ThemedText>
+                <ThemedText type="defaultSemiBold" style={styles.infoValue}>
+                  {launch.rocket.rocket_name}
+                </ThemedText>
+              </View>
+            )}
+            {launch.rocket.rocket_type && (
+              <View style={styles.infoRow}>
+                <ThemedText style={styles.infoLabel}>Type</ThemedText>
+                <ThemedText style={styles.infoValue}>{launch.rocket.rocket_type}</ThemedText>
+              </View>
+            )}
+            {launch.rocket.rocket?.company && (
+              <View style={styles.infoRow}>
+                <ThemedText style={styles.infoLabel}>Company</ThemedText>
+                <ThemedText style={styles.infoValue}>{launch.rocket.rocket.company}</ThemedText>
+              </View>
+            )}
+            {launch.rocket.rocket?.country && (
+              <View style={styles.infoRow}>
+                <ThemedText style={styles.infoLabel}>Country</ThemedText>
+                <ThemedText style={styles.infoValue}>{launch.rocket.rocket.country}</ThemedText>
+              </View>
+            )}
+            {launch.rocket.rocket?.mass?.kg && (
+              <View style={styles.infoRow}>
+                <ThemedText style={styles.infoLabel}>Mass</ThemedText>
+                <ThemedText style={styles.infoValue}>
+                  {launch.rocket.rocket.mass.kg.toLocaleString()} kg
+                </ThemedText>
+              </View>
+            )}
+            {launch.rocket.rocket?.description && (
+              <View style={styles.rocketDescription}>
+                <ThemedText style={styles.infoValue}>{launch.rocket.rocket.description}</ThemedText>
+              </View>
             )}
           </ThemedView>
-        )}
+          </Animated.View>
 
-        {/* Links Section */}
-        {(launch.links.video_link ||
-          launch.links.article_link ||
-          launch.links.wikipedia) && (
-          <ThemedView
-            style={[
-              styles.section,
-              {
-                backgroundColor: colorScheme === 'dark' ? '#1E1E1E' : '#F5F5F5',
-              },
-            ]}>
-            <ThemedText type="subtitle" style={styles.sectionTitle}>
-              Links
-            </ThemedText>
-            <ThemedView style={styles.linksContainer}>
-              {launch.links.video_link && (
-                <TouchableOpacity
-                  style={[
-                    styles.linkButton,
-                    {
-                      backgroundColor: Colors[colorScheme ?? 'light'].tint,
-                    },
-                  ]}
-                  onPress={() => handleLinkPress(launch.links.video_link)}>
-                  <IconSymbol name="play.circle.fill" size={20} color="#fff" />
-                  <ThemedText style={styles.linkButtonText}>Watch Video</ThemedText>
-                </TouchableOpacity>
-              )}
-              {launch.links.article_link && (
-                <TouchableOpacity
-                  style={[
-                    styles.linkButton,
-                    {
-                      backgroundColor: Colors[colorScheme ?? 'light'].tint,
-                    },
-                  ]}
-                  onPress={() => handleLinkPress(launch.links.article_link)}>
-                  <IconSymbol name="newspaper.fill" size={20} color="#fff" />
-                  <ThemedText style={styles.linkButtonText}>Read Article</ThemedText>
-                </TouchableOpacity>
-              )}
-              {launch.links.wikipedia && (
-                <TouchableOpacity
-                  style={[
-                    styles.linkButton,
-                    {
-                      backgroundColor: Colors[colorScheme ?? 'light'].tint,
-                    },
-                  ]}
-                  onPress={() => handleLinkPress(launch.links.wikipedia)}>
-                  <IconSymbol name="book.fill" size={20} color="#fff" />
-                  <ThemedText style={styles.linkButtonText}>Wikipedia</ThemedText>
-                </TouchableOpacity>
-              )}
+          {/* Launch Site */}
+          {launch.launch_site?.site_name_long && (
+            <Animated.View entering={FadeInDown.delay(500).springify()}>
+              <ThemedView
+                gradient="card"
+                style={[
+                  styles.section,
+                  {
+                    borderColor: Colors[colorScheme ?? 'dark'].cardBorder,
+                  },
+                ]}>
+              <ThemedText type="subtitle" style={styles.sectionTitle}>
+                Launch Site
+              </ThemedText>
+              <ThemedText style={styles.infoValue}>{launch.launch_site.site_name_long}</ThemedText>
+              {launch.launch_site.site_name && (
+                  <ThemedText style={styles.siteName}>{launch.launch_site.site_name}</ThemedText>
+                )}
+              </ThemedView>
+            </Animated.View>
+          )}
+
+          {/* Links Section */}
+          {(launch.links.video_link ||
+            launch.links.article_link ||
+            launch.links.wikipedia) && (
+            <Animated.View entering={FadeInDown.delay(600).springify()}>
+              <ThemedView
+                gradient="card"
+                style={[
+                  styles.section,
+                  {
+                    borderColor: Colors[colorScheme ?? 'dark'].cardBorder,
+                  },
+                ]}>
+              <ThemedText type="subtitle" style={styles.sectionTitle}>
+                Links
+              </ThemedText>
+              <View style={styles.linksContainer}>
+                {launch.links.video_link && (
+                  <AnimatedTouchableOpacity
+                    style={styles.linkButton}
+                    entering={FadeInDown.delay(700).springify()}
+                    onPress={() => handleLinkPress(launch.links.video_link)}
+                    activeOpacity={0.8}>
+                    <LinearGradient
+                      colors={Gradients.button[colorScheme ?? 'dark']}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 0 }}
+                      style={styles.linkButtonGradient}>
+                      <IconSymbol name="play.circle.fill" size={20} color="#fff" />
+                      <ThemedText style={styles.linkButtonText}>Watch Video</ThemedText>
+                    </LinearGradient>
+                  </AnimatedTouchableOpacity>
+                )}
+                {launch.links.article_link && (
+                  <AnimatedTouchableOpacity
+                    style={styles.linkButton}
+                    entering={FadeInDown.delay(750).springify()}
+                    onPress={() => handleLinkPress(launch.links.article_link)}
+                    activeOpacity={0.8}>
+                    <LinearGradient
+                      colors={Gradients.button[colorScheme ?? 'dark']}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 0 }}
+                      style={styles.linkButtonGradient}>
+                      <IconSymbol name="newspaper.fill" size={20} color="#fff" />
+                      <ThemedText style={styles.linkButtonText}>Read Article</ThemedText>
+                    </LinearGradient>
+                  </AnimatedTouchableOpacity>
+                )}
+                {launch.links.wikipedia && (
+                  <AnimatedTouchableOpacity
+                    style={styles.linkButton}
+                    entering={FadeInDown.delay(800).springify()}
+                    onPress={() => handleLinkPress(launch.links.wikipedia)}
+                    activeOpacity={0.8}>
+                    <LinearGradient
+                      colors={Gradients.button[colorScheme ?? 'dark']}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 0 }}
+                      style={styles.linkButtonGradient}>
+                      <IconSymbol name="book.fill" size={20} color="#fff" />
+                      <ThemedText style={styles.linkButtonText}>Wikipedia</ThemedText>
+                    </LinearGradient>
+                  </AnimatedTouchableOpacity>
+                )}
+              </View>
+              </ThemedView>
+            </Animated.View>
+          )}
+
+          {/* Flickr Images */}
+          {launch.links.flickr_images && launch.links.flickr_images.length > 0 && (
+            <Animated.View entering={FadeInDown.delay(900).springify()}>
+              <ThemedView
+                gradient="card"
+                style={[
+                  styles.section,
+                  {
+                    borderColor: Colors[colorScheme ?? 'dark'].cardBorder,
+                  },
+                ]}>
+              <ThemedText type="subtitle" style={styles.sectionTitle}>
+                Gallery
+              </ThemedText>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.galleryContainer}>
+                {launch.links.flickr_images.map((imageUrl, index) => (
+                  <View key={index} style={styles.galleryImageWrapper}>
+                    <Image
+                      source={{ uri: imageUrl }}
+                      style={styles.galleryImage}
+                      contentFit="cover"
+                      transition={200}
+                    />
+                  </View>
+                ))}
+              </ScrollView>
             </ThemedView>
-          </ThemedView>
-        )}
-
-        {/* Flickr Images */}
-        {launch.links.flickr_images && launch.links.flickr_images.length > 0 && (
-          <ThemedView
-            style={[
-              styles.section,
-              {
-                backgroundColor: colorScheme === 'dark' ? '#1E1E1E' : '#F5F5F5',
-              },
-            ]}>
-            <ThemedText type="subtitle" style={styles.sectionTitle}>
-              Gallery
-            </ThemedText>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.galleryContainer}>
-              {launch.links.flickr_images.map((imageUrl, index) => (
-                <Image
-                  key={index}
-                  source={{ uri: imageUrl }}
-                  style={styles.galleryImage}
-                  contentFit="cover"
-                  transition={200}
-                />
-              ))}
-            </ScrollView>
-          </ThemedView>
-        )}
-      </ScrollView>
-    </SafeAreaView>
+            </Animated.View>
+          )}
+        </ScrollView>
+      </SafeAreaView>
+    </ThemedView>
   );
 }
 
@@ -397,63 +436,86 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  safeArea: {
+    flex: 1,
+  },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
-    padding: 16,
-    paddingBottom: 32,
+    padding: 20,
+    paddingTop: 100,
+    paddingBottom: 40,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 16,
+    gap: 20,
   },
   loadingText: {
     fontSize: 16,
-    opacity: 0.7,
+    opacity: 0.8,
+    fontWeight: '500',
   },
   errorContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 24,
-    gap: 12,
+    padding: 32,
+    gap: 16,
   },
   errorTitle: {
     marginBottom: 8,
   },
   errorText: {
     textAlign: 'center',
-    opacity: 0.7,
+    opacity: 0.8,
+    fontSize: 16,
   },
-  header: {
-    flexDirection: 'row',
+  heroSection: {
+    marginBottom: 32,
     alignItems: 'center',
-    marginBottom: 16,
-  },
-  backButtonHeader: {
-    padding: 8,
-    marginLeft: -8,
   },
   patchContainer: {
     alignItems: 'center',
-    marginBottom: 24,
+    justifyContent: 'center',
+    padding: 24,
+    borderRadius: 32,
+    overflow: 'hidden',
+  },
+  patchFrame: {
+    width: 240,
+    height: 240,
+    borderRadius: 24,
+    padding: 16,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.15)',
+    ...Platform.select({
+      ios: {
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.2,
+        shadowRadius: 16,
+      },
+      android: {
+        elevation: 8,
+      },
+    }),
   },
   missionPatch: {
-    width: 200,
-    height: 200,
+    width: '100%',
+    height: '100%',
     borderRadius: 16,
   },
   titleSection: {
-    marginBottom: 24,
-    gap: 8,
+    marginBottom: 32,
+    gap: 12,
   },
   titleRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
+    alignItems: 'flex-start',
+    gap: 16,
     flexWrap: 'wrap',
   },
   missionTitle: {
@@ -461,94 +523,156 @@ const styles = StyleSheet.create({
     minWidth: 200,
   },
   statusBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    gap: 8,
+  },
+  statusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
   statusText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
+    letterSpacing: 0.3,
   },
   launchDate: {
-    fontSize: 16,
-    opacity: 0.7,
+    fontSize: 17,
+    opacity: 0.75,
+    fontWeight: '500',
   },
   section: {
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 16,
-    gap: 12,
+    borderRadius: 24,
+    padding: 24,
+    marginBottom: 20,
+    gap: 16,
+    borderWidth: 1,
+    overflow: 'hidden',
+    ...Platform.select({
+      ios: {
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.15,
+        shadowRadius: 16,
+      },
+      android: {
+        elevation: 8,
+      },
+      web: {
+        boxShadow: '0 8px 24px rgba(0, 0, 0, 0.15)',
+      },
+    }),
   },
   sectionTitle: {
-    marginBottom: 4,
+    marginBottom: 8,
   },
   detailsText: {
-    fontSize: 16,
-    lineHeight: 24,
+    fontSize: 17,
+    lineHeight: 28,
     opacity: 0.9,
+    fontWeight: '400',
   },
   infoRow: {
     flexDirection: 'row',
-    gap: 8,
-    marginBottom: 8,
+    gap: 12,
+    marginBottom: 12,
     flexWrap: 'wrap',
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(148, 163, 184, 0.15)',
   },
   infoLabel: {
-    fontSize: 16,
-    opacity: 0.7,
-    minWidth: 80,
+    fontSize: 14,
+    opacity: 0.65,
+    minWidth: 100,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   infoValue: {
-    fontSize: 16,
+    fontSize: 17,
     flex: 1,
+    fontWeight: '500',
   },
   rocketDescription: {
-    marginTop: 8,
-    paddingTop: 12,
+    marginTop: 12,
+    paddingTop: 16,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(128, 128, 128, 0.2)',
+    borderTopColor: 'rgba(148, 163, 184, 0.15)',
   },
   siteName: {
-    fontSize: 14,
-    opacity: 0.6,
-    marginTop: 4,
+    fontSize: 15,
+    opacity: 0.65,
+    marginTop: 8,
+    fontWeight: '500',
   },
   linksContainer: {
-    gap: 12,
+    gap: 14,
   },
   linkButton: {
+    borderRadius: 16,
+    overflow: 'hidden',
+    ...Platform.select({
+      ios: {
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.2,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 4,
+      },
+    }),
+  },
+  linkButtonGradient: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 14,
-    borderRadius: 12,
-    gap: 8,
+    padding: 16,
+    gap: 10,
   },
   linkButtonText: {
     color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: 17,
+    fontWeight: '700',
+    letterSpacing: 0.3,
   },
   galleryContainer: {
-    gap: 12,
+    gap: 16,
     paddingVertical: 8,
   },
+  galleryImageWrapper: {
+    marginRight: 16,
+    borderRadius: 16,
+    overflow: 'hidden',
+    ...Platform.select({
+      ios: {
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.2,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 4,
+      },
+    }),
+  },
   galleryImage: {
-    width: 200,
-    height: 200,
-    borderRadius: 12,
-    marginRight: 12,
+    width: 240,
+    height: 240,
   },
   backButton: {
-    padding: 12,
-    borderRadius: 12,
+    padding: 16,
+    borderRadius: 16,
     alignItems: 'center',
-    marginTop: 16,
+    marginTop: 20,
+    overflow: 'hidden',
   },
   backButtonText: {
     color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: 17,
+    fontWeight: '700',
   },
 });
 
