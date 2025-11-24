@@ -1,14 +1,14 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import { StyleSheet, View, type ViewProps } from 'react-native';
+import { LinearGradient } from "expo-linear-gradient";
+import { StyleSheet, View, type ViewProps } from "react-native";
 
-import { Gradients } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useThemeColor } from '@/hooks/use-theme-color';
+import { Gradients } from "@/constants/theme";
+import { useColorScheme } from "@/hooks/use-color-scheme";
+import { useThemeColor } from "@/hooks/use-theme-color";
 
 export type ThemedViewProps = ViewProps & {
   lightColor?: string;
   darkColor?: string;
-  gradient?: 'space' | 'card' | 'button' | 'hero' | boolean;
+  gradient?: "space" | "card" | "button" | "hero" | boolean;
   gradientColors?: string[];
 };
 
@@ -20,20 +20,23 @@ export function ThemedView({
   gradientColors,
   ...otherProps
 }: ThemedViewProps) {
-  const backgroundColor = useThemeColor({ light: lightColor, dark: darkColor }, 'background');
+  const backgroundColor = useThemeColor(
+    { light: lightColor, dark: darkColor },
+    "background"
+  );
   const colorScheme = useColorScheme();
 
   // If gradient is specified, use LinearGradient
   if (gradient || gradientColors) {
     let colors: readonly string[] = [];
-    
+
     if (gradientColors) {
       colors = gradientColors;
     } else if (gradient === true) {
       // Default to card gradient
-      colors = Gradients.card[colorScheme ?? 'dark'];
+      colors = Gradients.card[colorScheme ?? "dark"];
     } else if (gradient && Gradients[gradient]) {
-      colors = Gradients[gradient][colorScheme ?? 'dark'];
+      colors = Gradients[gradient][colorScheme ?? "dark"];
     }
 
     return (

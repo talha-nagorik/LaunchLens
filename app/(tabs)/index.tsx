@@ -1,23 +1,24 @@
-import { useQuery } from '@apollo/client';
-import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
+import { useQuery } from "@apollo/client";
+import { Image } from "expo-image";
+import { useRouter } from "expo-router";
 import {
   ActivityIndicator,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
   View,
-} from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
+} from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { GET_LAUNCHES } from '@/lib/queries';
+import { ThemedText } from "@/components/themed-text";
+import { ThemedView } from "@/components/themed-view";
+import { Colors } from "@/constants/theme";
+import { useColorScheme } from "@/hooks/use-color-scheme";
+import { GET_LAUNCHES } from "@/lib/queries";
 
-const AnimatedTouchableOpacity = Animated.createAnimatedComponent(TouchableOpacity);
+const AnimatedTouchableOpacity =
+  Animated.createAnimatedComponent(TouchableOpacity);
 
 interface Launch {
   id: string;
@@ -48,7 +49,10 @@ interface GetLaunchesVariables {
 export default function HomeScreen() {
   const router = useRouter();
   const colorScheme = useColorScheme();
-  const { data, loading, error } = useQuery<GetLaunchesData, GetLaunchesVariables>(GET_LAUNCHES, {
+  const { data, loading, error } = useQuery<
+    GetLaunchesData,
+    GetLaunchesVariables
+  >(GET_LAUNCHES, {
     variables: { limit: 20 },
   });
 
@@ -58,19 +62,24 @@ export default function HomeScreen() {
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
+    return date.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
     });
   };
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.container} edges={['top']}>
+      <SafeAreaView style={styles.container} edges={["top"]}>
         <ThemedView gradient="space" style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={Colors[colorScheme ?? 'light'].tint} />
-          <ThemedText style={styles.loadingText}>Loading launches...</ThemedText>
+          <ActivityIndicator
+            size="large"
+            color={Colors[colorScheme ?? "light"].tint}
+          />
+          <ThemedText style={styles.loadingText}>
+            Loading launches...
+          </ThemedText>
         </ThemedView>
       </SafeAreaView>
     );
@@ -78,9 +87,11 @@ export default function HomeScreen() {
 
   if (error) {
     return (
-      <SafeAreaView style={styles.container} edges={['top']}>
+      <SafeAreaView style={styles.container} edges={["top"]}>
         <ThemedView gradient="space" style={styles.errorContainer}>
-          <ThemedText type="title" style={styles.errorTitle}>Error</ThemedText>
+          <ThemedText type="title" style={styles.errorTitle}>
+            Error
+          </ThemedText>
           <ThemedText style={styles.errorText}>{error.message}</ThemedText>
         </ThemedView>
       </SafeAreaView>
@@ -91,11 +102,12 @@ export default function HomeScreen() {
 
   return (
     <ThemedView gradient="space" style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView style={styles.safeArea} edges={["top"]}>
         <ScrollView
           style={styles.scrollView}
           contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}>
+          showsVerticalScrollIndicator={false}
+        >
           {/* Modern Header */}
           <View style={styles.header}>
             <ThemedText type="title" style={styles.headerTitle}>
@@ -108,7 +120,9 @@ export default function HomeScreen() {
 
           {launches.length === 0 ? (
             <ThemedView style={styles.emptyContainer}>
-              <ThemedText style={styles.emptyText}>No launches found</ThemedText>
+              <ThemedText style={styles.emptyText}>
+                No launches found
+              </ThemedText>
             </ThemedView>
           ) : (
             <View style={styles.launchesContainer}>
@@ -118,15 +132,17 @@ export default function HomeScreen() {
                   style={styles.cardWrapper}
                   entering={FadeInDown.delay(index * 50).springify()}
                   onPress={() => handleLaunchPress(launch.id)}
-                  activeOpacity={0.85}>
+                  activeOpacity={0.85}
+                >
                   {/* Minimal Card */}
                   <ThemedView
                     style={[
                       styles.launchCard,
                       {
-                        borderColor: Colors[colorScheme ?? 'dark'].cardBorder,
+                        borderColor: Colors[colorScheme ?? "dark"].cardBorder,
                       },
-                    ]}>
+                    ]}
+                  >
                     <View style={styles.cardContent}>
                       {/* Mission Patch */}
                       {launch.links.mission_patch_small && (
@@ -141,7 +157,10 @@ export default function HomeScreen() {
                       <View style={styles.cardTextContainer}>
                         {/* Card Header with Mission Name and Status */}
                         <View style={styles.cardHeader}>
-                          <ThemedText type="defaultSemiBold" style={styles.missionName}>
+                          <ThemedText
+                            type="defaultSemiBold"
+                            style={styles.missionName}
+                          >
                             {launch.mission_name}
                           </ThemedText>
                           {launch.launch_success !== null && (
@@ -149,19 +168,19 @@ export default function HomeScreen() {
                               style={[
                                 styles.statusBadge,
                                 {
-                                  backgroundColor:
-                                    launch.launch_success
-                                      ? Colors[colorScheme ?? 'dark'].successLight
-                                      : Colors[colorScheme ?? 'dark'].errorLight,
+                                  backgroundColor: launch.launch_success
+                                    ? Colors[colorScheme ?? "dark"].successLight
+                                    : Colors[colorScheme ?? "dark"].errorLight,
                                 },
-                              ]}>
+                              ]}
+                            >
                               <View
                                 style={[
                                   styles.statusDot,
                                   {
                                     backgroundColor: launch.launch_success
-                                      ? Colors[colorScheme ?? 'dark'].success
-                                      : Colors[colorScheme ?? 'dark'].error,
+                                      ? Colors[colorScheme ?? "dark"].success
+                                      : Colors[colorScheme ?? "dark"].error,
                                   },
                                 ]}
                               />
@@ -170,11 +189,12 @@ export default function HomeScreen() {
                                   styles.statusText,
                                   {
                                     color: launch.launch_success
-                                      ? Colors[colorScheme ?? 'dark'].success
-                                      : Colors[colorScheme ?? 'dark'].error,
+                                      ? Colors[colorScheme ?? "dark"].success
+                                      : Colors[colorScheme ?? "dark"].error,
                                   },
-                                ]}>
-                                {launch.launch_success ? 'Success' : 'Failed'}
+                                ]}
+                              >
+                                {launch.launch_success ? "Success" : "Failed"}
                               </ThemedText>
                             </View>
                           )}
@@ -187,14 +207,19 @@ export default function HomeScreen() {
 
                         {/* Rocket Information */}
                         <View style={styles.rocketInfo}>
-                          <ThemedText style={styles.rocketLabel}>Rocket</ThemedText>
+                          <ThemedText style={styles.rocketLabel}>
+                            Rocket
+                          </ThemedText>
                           <View style={styles.rocketDetails}>
-                            <ThemedText type="defaultSemiBold" style={styles.rocketName}>
+                            <ThemedText
+                              type="defaultSemiBold"
+                              style={styles.rocketName}
+                            >
                               {launch.rocket.rocket_name}
                             </ThemedText>
                             {launch.rocket.rocket_type && (
                               <ThemedText style={styles.rocketType}>
-                                {' • '}
+                                {" • "}
                                 {launch.rocket.rocket_type}
                               </ThemedText>
                             )}
@@ -203,7 +228,10 @@ export default function HomeScreen() {
 
                         {/* Launch Site */}
                         {launch.launch_site?.site_name_long && (
-                          <ThemedText style={styles.launchSite} numberOfLines={1}>
+                          <ThemedText
+                            style={styles.launchSite}
+                            numberOfLines={1}
+                          >
                             {launch.launch_site.site_name_long}
                           </ThemedText>
                         )}
@@ -236,19 +264,19 @@ const styles = StyleSheet.create({
   },
   loadingContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     gap: 20,
   },
   loadingText: {
     fontSize: 16,
     opacity: 0.8,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   errorContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     padding: 32,
     gap: 16,
   },
@@ -256,7 +284,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   errorText: {
-    textAlign: 'center',
+    textAlign: "center",
     opacity: 0.8,
     fontSize: 16,
   },
@@ -271,12 +299,12 @@ const styles = StyleSheet.create({
   headerSubtitle: {
     fontSize: 17,
     opacity: 0.75,
-    fontWeight: '400',
+    fontWeight: "400",
   },
   emptyContainer: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     padding: 64,
   },
   emptyText: {
@@ -292,12 +320,12 @@ const styles = StyleSheet.create({
   launchCard: {
     borderRadius: 16,
     padding: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
+    backgroundColor: "rgba(255, 255, 255, 0.03)",
     borderWidth: 1,
-    borderColor: 'rgba(148, 163, 184, 0.08)',
+    borderColor: "rgba(148, 163, 184, 0.08)",
   },
   cardContent: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 16,
   },
   missionPatch: {
@@ -310,8 +338,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    alignItems: "flex-start",
     gap: 12,
     marginBottom: 4,
   },
@@ -319,11 +347,11 @@ const styles = StyleSheet.create({
     fontSize: 20,
     flex: 1,
     minWidth: 120,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   statusBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,
@@ -336,13 +364,13 @@ const styles = StyleSheet.create({
   },
   statusText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: "700",
     letterSpacing: 0.3,
   },
   launchDate: {
     fontSize: 15,
     opacity: 0.75,
-    fontWeight: '500',
+    fontWeight: "500",
     marginTop: 2,
   },
   rocketInfo: {
@@ -352,18 +380,18 @@ const styles = StyleSheet.create({
   rocketLabel: {
     fontSize: 13,
     opacity: 0.65,
-    fontWeight: '600',
-    textTransform: 'uppercase',
+    fontWeight: "600",
+    textTransform: "uppercase",
     letterSpacing: 0.5,
   },
   rocketDetails: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
   },
   rocketName: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   rocketType: {
     fontSize: 15,
@@ -372,7 +400,7 @@ const styles = StyleSheet.create({
   launchSite: {
     fontSize: 13,
     opacity: 0.65,
-    fontWeight: '500',
+    fontWeight: "500",
     marginTop: 8,
   },
 });
